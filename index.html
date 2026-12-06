@@ -22,6 +22,11 @@ input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #3157d51a}
 .labelrow input{min-width:0;flex:1}
 .labelrow select{flex:1;min-width:0;border:1px solid #d8deea;border-radius:12px;padding:13px 12px;background:#fff;color:var(--ink);font:inherit}
 .labelhint{display:block;color:var(--muted);font-size:12px;margin-top:6px}
+.label-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}
+.label-item{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 4px 3px 9px;font-size:12px;font-weight:700}
+.label-item button{width:20px;height:20px;padding:0;border-radius:50%;background:rgba(255,255,255,.7);color:inherit;font-size:15px;line-height:1;font-weight:800}
+.label-item button:hover{background:#fff}
+.label-empty{color:var(--muted);font-size:12px}
 .addrow{display:flex;gap:9px}
 .addrow input{min-width:0;flex:1}
 button{border:0;border-radius:12px;padding:12px 15px;font-weight:700;cursor:pointer;touch-action:manipulation}
@@ -202,6 +207,7 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
       <input id="labelInput" type="text" maxlength="40" placeholder="Ej.: trabajo, estudio, casa" autocomplete="off">
       <button id="addLabelBtn" class="secondary" type="button">Crear</button>
     </div>
+    <div id="labelList" class="label-list" aria-label="Etiquetas creadas"></div>
     <span id="labelStatus" class="labelhint" aria-live="polite">Creá etiquetas para usarlas al agregar tareas.</span>
   </section>
 
@@ -246,6 +252,7 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
   const taskLabel = document.getElementById("taskLabel");
   const labelInput = document.getElementById("labelInput");
   const addLabelBtn = document.getElementById("addLabelBtn");
+  const labelList = document.getElementById("labelList");
   const labelStatus = document.getElementById("labelStatus");
   const drawLabel = document.getElementById("drawLabel");
   const taskListLabelFilter = document.getElementById("taskListLabelFilter");
@@ -425,11 +432,50 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
     taskListLabelValue = labels.includes(currentTaskListLabel) || currentTaskListLabel === "all" ? currentTaskListLabel : "all";
     taskListLabelFilter.value = taskListLabelValue;
   }
+  function renderLabels() {
+    labelList.innerHTML = "";
+    const sortedLabels = [...labels].sort((a, b) => a.localeCompare(b, "es", {sensitivity:"base"}));
+    if (!sortedLabels.length) {
+      const emptyLabels = document.createElement("span");
+      emptyLabels.className = "label-empty";
+      emptyLabels.textContent = "Todavía no creaste etiquetas.";
+      labelList.append(emptyLabels);
+      return;
+    }
+    sortedLabels.forEach(label => {
+      const item = document.createElement("span");
+      item.className = "label-item";
+      applyLabelColor(item, label);
+      const name = document.createElement("span");
+      name.textContent = label;
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "×";
+      remove.setAttribute("aria-label", "Eliminar etiqueta " + label);
+      remove.addEventListener("click", () => {
+        const taskCount = tasks.filter(task => task.label === label).length;
+        const detail = taskCount ? " Las tareas asociadas quedarán sin etiqueta." : "";
+        if (!confirm("¿Eliminar la etiqueta “" + label + "”?" + detail)) return;
+        labels = labels.filter(existing => existing !== label);
+        tasks.forEach(task => { if (task.label === label) task.label = ""; });
+        drawHistory.forEach(draw => { if (draw.label === label) draw.label = ""; });
+        delete labelColors[label];
+        if (taskListLabelValue === label) taskListLabelValue = "all";
+        if (drawLabelValue === label) drawLabelValue = "all";
+        save(); saveLabels(); saveLabelColors(); saveDrawHistory();
+        render();
+        labelStatus.textContent = "Etiqueta eliminada.";
+      });
+      item.append(name, remove);
+      labelList.append(item);
+    });
+  }
   function escapeHtml(value) {
     return value.replace(/[&<>'"]/g, character => ({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[character]));
   }
   function render() {
     refreshLabelOptions();
+    renderLabels();
     renderLastDraw();
     list.innerHTML = "";
     const visible = tasks.filter(t =>
