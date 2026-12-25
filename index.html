@@ -245,9 +245,16 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
           <select id="taskLabel" aria-label="Etiqueta de la tarea">
             <option value="">Sin etiqueta</option>
           </select>
-          <input id="taskEstimate" type="number" min="0" step="5" inputmode="numeric" placeholder="Minutos estimados" aria-label="Tiempo estimado por día en minutos">
+          <select id="taskEstimate" aria-label="Tiempo estimado por día en minutos">
+            <option value="">Sin tiempo estimado</option>
+            <option value="5">5 minutos</option>
+            <option value="10">10 minutos</option>
+            <option value="15">15 minutos</option>
+            <option value="25">25 minutos</option>
+            <option value="45">45 minutos</option>
+          </select>
         </div>
-        <span class="labelhint">Elegí una etiqueta y, si querés, estimá en minutos cuánto tiempo le vas a dedicar por día.</span>
+        <span class="labelhint">Elegí una etiqueta y, si querés, el tiempo estimado. Al cronometrar la tarea, la sesión usará esa duración.</span>
       </form>
     </div>
   </section>
@@ -358,6 +365,13 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
   let timerCreditedSeconds = 0;
   let timerTaskId = null;
   let timerInterval = null;
+  let warningAudioCtx = null;
+  let warningOscillator = null;
+  let warningGain = null;
+  let warningActive = false;
+  let warningStopTimeout = null;
+  const WARNING_LEAD_MS = 10000;
+  const DURATION_MINUTES = [5, 10, 15, 25, 45];
   const taskMetaElements = new Map();
   const taskTimeElements = new Map();
 
@@ -484,6 +498,15 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
     if (hours) return hours + " h " + remainingMinutes + " min";
     return remainingMinutes + " min";
   }
+  function estimateOptionsHtml(selectedMinutes) {
+    const selected = Number(selectedMinutes) || 0;
+    const values = [...DURATION_MINUTES];
+    if (selected > 0 && !values.includes(selected)) values.push(selected);
+    values.sort((a, b) => a - b);
+    return '<option value="">Sin tiempo estimado</option>' +
+      values.map(minutes => '<option value="' + minutes + '"' + (minutes === selected ? ' selected' : '') +
+        '>' + minutes + ' minutos</option>').join("");
+  }
   function formatTaskMeta(task) {
     let text = task.drawCount + (task.drawCount === 1 ? " sorteo" : " sorteos");
     if (task.estimatedMinutes) text += " · Estimado: " + formatMinutes(task.estimatedMinutes);
@@ -494,6 +517,66 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
     if (element) element.textContent = formatTaskMeta(task);
     const timeElement = taskTimeElements.get(task.id);
     if (timeElement) timeElement.textContent = formatFocusTime(task.focusSeconds);
+  }
+  function ensureWarningAudio() {
+    if (!warningAudioCtx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      try { warningAudioCtx = new AudioCtx(); }
+      catch (e) { return null; }
+    }
+    if (warningAudioCtx.state === "suspended") warningAudioCtx.resume().catch(() => {});
+    return warningAudioCtx;
+  }
+  function startWarningBeep(remainingMs = WARNING_LEAD_MS) {
+    if (warningActive) return;
+    const ctx = ensureWarningAudio();
+    if (!ctx) return;
+    try {
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.value = 880;
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.2, now + 0.05);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(now);
+      warningOscillator = osc;
+      warningGain = gain;
+      warningActive = true;
+      clearTimeout(warningStopTimeout);
+      warningStopTimeout = setTimeout(stopWarningBeep, Math.max(0, remainingMs));
+    } catch (e) {
+      warningActive = false;
+      warningOscillator = null;
+      warningGain = null;
+      stopWarningBeep();
+    }
+  }
+  function stopWarningBeep() {
+    clearTimeout(warningStopTimeout);
+    warningStopTimeout = null;
+    if (!warningActive) return;
+    warningActive = false;
+    const ctx = warningAudioCtx;
+    const osc = warningOscillator;
+    const gain = warningGain;
+    warningOscillator = null;
+    warningGain = null;
+    if (!ctx || !osc) return;
+    try {
+      const now = ctx.currentTime;
+      if (gain) {
+        gain.gain.cancelScheduledValues(now);
+        gain.gain.setValueAtTime(Math.max(gain.gain.value, 0.0001), now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+      }
+      osc.stop(now + 0.06);
+      osc.addEventListener("ended", () => {
+        try { osc.disconnect(); if (gain) gain.disconnect(); } catch (e) {}
+      }, {once: true});
+    } catch (e) {}
   }
   function getTimerRemainingMs() {
     if (!timerRunning) return timerRemainingMs;
@@ -528,8 +611,11 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
       timerRunning = false;
       timerRemainingMs = 0;
       clearInterval(timerInterval); timerInterval = null;
+      stopWarningBeep();
       timerStart.textContent = "Iniciar";
       timerStatus.textContent = "¡Sesión terminada! Revisá tu tarea.";
+    } else if (remainingMs <= WARNING_LEAD_MS) {
+      startWarningBeep(remainingMs);
     }
   }
   function pauseTimer() {
@@ -539,12 +625,14 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
     timerRemainingMs = Math.max(0, timerRemainingMs - elapsed);
     timerRunning = false;
     clearInterval(timerInterval); timerInterval = null;
+    stopWarningBeep();
     updateTimerDisplay(timerRemainingMs);
   }
   function resetTimer(message) {
     if (timerRunning) creditFocusTime();
     clearInterval(timerInterval); timerInterval = null;
     timerRunning = false;
+    stopWarningBeep();
     timerDurationMs = Number(timerDuration.value) * 60 * 1000;
     timerRemainingMs = timerDurationMs;
     timerSegmentStartMs = 0;
@@ -554,8 +642,22 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
     timerStart.textContent = "Iniciar";
     timerStatus.textContent = message || (lastPickedId ? "Listo para comenzar." : "Elegí una tarea para comenzar.");
   }
+  function applyTaskEstimateToTimer(task) {
+    if (!task || !task.estimatedMinutes) return;
+    const minutes = String(task.estimatedMinutes);
+    if (![...timerDuration.options].some(option => option.value === minutes)) {
+      const option = document.createElement("option");
+      option.value = minutes;
+      option.textContent = task.estimatedMinutes + " minutos";
+      const next = [...timerDuration.options].find(existing => Number(existing.value) > task.estimatedMinutes);
+      if (next) timerDuration.insertBefore(option, next);
+      else timerDuration.append(option);
+    }
+    timerDuration.value = minutes;
+  }
   function setFocusTask(task) {
     focusTask.textContent = task ? task.name : "todavía no elegiste ninguna";
+    applyTaskEstimateToTimer(task);
     resetTimer();
   }
   function refreshLabelOptions() {
@@ -720,11 +822,10 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
           [...labels].sort((a, b) => a.localeCompare(b, "es", {sensitivity:"base"}))
             .map(label => '<option value="' + escapeHtml(label) + '">' + escapeHtml(label) + '</option>').join("");
         select.value = labels.includes(task.label) ? task.label : "";
-        const timeInput = document.createElement("input");
-        timeInput.type = "number"; timeInput.min = "0"; timeInput.step = "5"; timeInput.inputMode = "numeric";
-        timeInput.placeholder = "Minutos estimados";
-        timeInput.setAttribute("aria-label", "Tiempo estimado en minutos para " + task.name);
-        timeInput.value = task.estimatedMinutes || "";
+        const timeSelect = document.createElement("select");
+        timeSelect.setAttribute("aria-label", "Tiempo estimado en minutos para " + task.name);
+        timeSelect.innerHTML = estimateOptionsHtml(task.estimatedMinutes);
+        timeSelect.value = task.estimatedMinutes ? String(task.estimatedMinutes) : "";
         const saveEdit = document.createElement("button");
         saveEdit.type = "button"; saveEdit.className = "primary"; saveEdit.textContent = "Guardar";
         const cancelEdit = document.createElement("button");
@@ -738,7 +839,7 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
           }
           task.name = newName;
           task.label = select.value;
-          task.estimatedMinutes = parseEstimatedMinutes(timeInput.value);
+          task.estimatedMinutes = parseEstimatedMinutes(timeSelect.value);
           save(); render();
           if (lastPickedId === task.id && !task.done) {
             focusTask.textContent = task.name;
@@ -752,7 +853,7 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
           else if (event.key === "Escape") editor.remove();
         });
         cancelEdit.addEventListener("click", () => editor.remove());
-        editor.append(taskNameInput, select, timeInput, saveEdit, cancelEdit);
+        editor.append(taskNameInput, select, timeSelect, saveEdit, cancelEdit);
         name.append(editor);
         taskNameInput.focus();
         taskNameInput.select();
@@ -887,12 +988,14 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
       timerStatus.textContent = "Cronómetro pausado.";
       return;
     }
+    ensureWarningAudio();
     timerSegmentStartMs = Date.now();
     timerCreditedSeconds = 0;
     timerTaskId = lastPickedId;
     timerRunning = true;
     timerStart.textContent = "Pausar";
     timerStatus.textContent = "Enfocado en tu tarea…";
+    if (timerRemainingMs <= WARNING_LEAD_MS) startWarningBeep(timerRemainingMs);
     clearInterval(timerInterval);
     timerInterval = setInterval(timerTick, 250);
   });
