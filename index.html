@@ -51,9 +51,11 @@ button:active{transform:scale(.98)}
 .lastdraw-meta{color:var(--muted);font-size:12px;margin-top:4px}
 .lastdraw-status{font-size:12px;font-weight:750;margin-top:3px}
 .lastdraw .tag{margin-left:0;margin-top:5px}
-.lastdraw button{flex-shrink:0;white-space:nowrap}
+.lastdraw-controls{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex-shrink:0}
+.lastdraw-controls select{border:1px solid #d8deea;border-radius:10px;padding:8px 10px;background:#fff;color:var(--ink);font:inherit;font-size:12px;max-width:190px}
+.lastdraw-controls button{flex-shrink:0;white-space:nowrap}
 .lastdraw.empty-last{color:var(--muted)}
-@media(max-width:430px){.lastdraw{align-items:stretch;flex-direction:column}.lastdraw button{width:100%}}
+@media(max-width:520px){.lastdraw{align-items:stretch;flex-direction:column}.lastdraw-controls{align-items:stretch}.lastdraw-controls select,.lastdraw button{width:100%;max-width:none}}
 @media(max-width:430px){.sectionhead{align-items:flex-start;flex-direction:column}.filters{justify-content:flex-start}}
 .focusbox{background:#fffaf0;border-color:#f1dfb6}
 .focusbox h2{font-size:18px;margin:0 0 5px}
@@ -84,8 +86,10 @@ ul{list-style:none;margin:0;padding:0}
 .task-time strong{font-size:12px;font-weight:750;color:var(--ink);white-space:nowrap}
 .taskmeta{display:block;color:var(--muted);font-size:12px;margin-top:2px}
 .tag{display:inline-block;border-radius:999px;padding:2px 7px;font-size:11px;font-weight:700;margin-left:6px;vertical-align:1px;text-decoration:none}
-.task-edit{display:flex;gap:6px;align-items:center;margin-top:8px}
+.task-edit{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px}
 .task-edit select,.task-edit input{width:auto;min-width:0;flex:1;border:1px solid #d8deea;border-radius:8px;padding:6px 8px;background:#fff;color:var(--ink);font:inherit;font-size:12px}
+.task-edit input[type=text]{flex:1 1 100%}
+.task-edit select,.task-edit input[type=number]{flex:1 1 110px}
 .task-edit button{padding:6px 8px;font-size:11px}
 .task-actions{display:flex;gap:5px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
 .task-actions button{padding:7px 9px;font-size:12px}
@@ -177,7 +181,12 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
       <div id="lastDrawMeta" class="lastdraw-meta" hidden></div>
       <span id="lastDrawTag" class="tag" hidden></span>
     </div>
-    <button id="resumeLastBtn" class="secondary" type="button" disabled>Cronometrar tarea</button>
+    <div class="lastdraw-controls">
+      <select id="lastDrawLabel" aria-label="Ver última tarea por etiqueta">
+        <option value="all">Todas las etiquetas</option>
+      </select>
+      <button id="resumeLastBtn" class="secondary" type="button" disabled>Cronometrar tarea</button>
+    </div>
   </section>
 
   <section class="panel drawbox" aria-label="Sorteo de tareas">
@@ -273,6 +282,7 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
   const lastDrawStatus = document.getElementById("lastDrawStatus");
   const lastDrawMeta = document.getElementById("lastDrawMeta");
   const lastDrawTag = document.getElementById("lastDrawTag");
+  const lastDrawLabel = document.getElementById("lastDrawLabel");
   const resumeLastBtn = document.getElementById("resumeLastBtn");
   const list = document.getElementById("taskList");
   const empty = document.getElementById("emptyList");
@@ -291,6 +301,7 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
   let filter = "pending";
   let taskListLabelValue = "all";
   let drawLabelValue = "all";
+  let lastDrawLabelValue = "all";
   let lastPickedId = null;
   let lastDrawnId = null;
   let lastDisplayedId = null;
@@ -379,7 +390,7 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
     }
   }
   function renderLastDraw() {
-    const selectedLabel = drawLabelValue === "all" ? "" : drawLabelValue;
+    const selectedLabel = lastDrawLabelValue === "all" ? "" : lastDrawLabelValue;
     const matchingDraws = selectedLabel ? drawHistory.filter(draw => draw.label === selectedLabel) : drawHistory;
     const latestDraw = matchingDraws[matchingDraws.length - 1];
     const task = latestDraw ? tasks.find(item => item.id === latestDraw.taskId) :
@@ -514,6 +525,11 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
       sortedLabels.map(label => '<option value="' + escapeHtml(label) + '">' + escapeHtml(label) + '</option>').join("");
     drawLabelValue = labels.includes(current) || current === "all" ? current : "all";
     drawLabel.value = drawLabelValue;
+    const currentLastDrawLabel = lastDrawLabelValue;
+    lastDrawLabel.innerHTML = '<option value="all">Todas las etiquetas</option>' +
+      sortedLabels.map(label => '<option value="' + escapeHtml(label) + '">' + escapeHtml(label) + '</option>').join("");
+    lastDrawLabelValue = labels.includes(currentLastDrawLabel) || currentLastDrawLabel === "all" ? currentLastDrawLabel : "all";
+    lastDrawLabel.value = lastDrawLabelValue;
     const currentTaskListLabel = taskListLabelValue;
     taskListLabelFilter.innerHTML = '<option value="all">Todas las etiquetas</option>' +
       sortedLabels.map(label => '<option value="' + escapeHtml(label) + '">' + escapeHtml(label) + '</option>').join("");
@@ -550,6 +566,7 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
         delete labelColors[label];
         if (taskListLabelValue === label) taskListLabelValue = "all";
         if (drawLabelValue === label) drawLabelValue = "all";
+        if (lastDrawLabelValue === label) lastDrawLabelValue = "all";
         save(); saveLabels(); saveLabelColors(); saveDrawHistory();
         render();
         labelStatus.textContent = "Etiqueta eliminada.";
@@ -640,65 +657,60 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
         });
         taskActions.append(timerBtn);
       }
-      const editTime = document.createElement("button");
-      editTime.type = "button"; editTime.className = "secondary"; editTime.textContent = "Tiempo";
-      editTime.setAttribute("aria-label", "Editar tiempo estimado de " + task.name);
-      editTime.addEventListener("click", () => {
+      const editTask = document.createElement("button");
+      editTask.type = "button"; editTask.className = "secondary"; editTask.textContent = "Editar";
+      editTask.setAttribute("aria-label", "Editar " + task.name);
+      editTask.addEventListener("click", () => {
         if (name.querySelector(".task-edit")) return;
         const editor = document.createElement("div");
         editor.className = "task-edit";
+        const taskNameInput = document.createElement("input");
+        taskNameInput.type = "text"; taskNameInput.maxLength = 180;
+        taskNameInput.placeholder = "Nombre de la tarea";
+        taskNameInput.setAttribute("aria-label", "Nuevo nombre para " + task.name);
+        taskNameInput.value = task.name;
+        const select = document.createElement("select");
+        select.setAttribute("aria-label", "Etiqueta para " + task.name);
+        select.innerHTML = '<option value="">Sin etiqueta</option>' +
+          [...labels].sort((a, b) => a.localeCompare(b, "es", {sensitivity:"base"}))
+            .map(label => '<option value="' + escapeHtml(label) + '">' + escapeHtml(label) + '</option>').join("");
+        select.value = labels.includes(task.label) ? task.label : "";
         const timeInput = document.createElement("input");
         timeInput.type = "number"; timeInput.min = "0"; timeInput.step = "5"; timeInput.inputMode = "numeric";
         timeInput.placeholder = "Minutos estimados";
         timeInput.setAttribute("aria-label", "Tiempo estimado en minutos para " + task.name);
         timeInput.value = task.estimatedMinutes || "";
-        const saveTime = document.createElement("button");
-        saveTime.type = "button"; saveTime.className = "primary"; saveTime.textContent = "Guardar";
-        const cancelTime = document.createElement("button");
-        cancelTime.type = "button"; cancelTime.className = "ghost"; cancelTime.textContent = "Cancelar";
-        const applyTime = () => {
-          task.estimatedMinutes = parseEstimatedMinutes(timeInput.value);
-          save(); render();
-          toast.textContent = task.estimatedMinutes ?
-            "Tiempo estimado actualizado." : "Tiempo estimado eliminado.";
-        };
-        saveTime.addEventListener("click", applyTime);
-        timeInput.addEventListener("keydown", event => {
-          if (event.key === "Enter") { event.preventDefault(); applyTime(); }
-          else if (event.key === "Escape") editor.remove();
-        });
-        cancelTime.addEventListener("click", () => editor.remove());
-        editor.append(timeInput, saveTime, cancelTime);
-        name.append(editor);
-        timeInput.focus();
-        timeInput.select();
-      });
-      const editLabel = document.createElement("button");
-      editLabel.type = "button"; editLabel.className = "secondary"; editLabel.textContent = "Etiqueta";
-      editLabel.setAttribute("aria-label", "Editar etiqueta de " + task.name);
-      editLabel.addEventListener("click", () => {
-        if (name.querySelector(".task-edit")) return;
-        const editor = document.createElement("div");
-        editor.className = "task-edit";
-        const select = document.createElement("select");
-        select.setAttribute("aria-label", "Nueva etiqueta para " + task.name);
-        select.innerHTML = '<option value="">Sin etiqueta</option>' +
-          labels.sort((a, b) => a.localeCompare(b, "es", {sensitivity:"base"}))
-            .map(label => '<option value="' + escapeHtml(label) + '">' + escapeHtml(label) + '</option>').join("");
-        select.value = task.label;
-        const saveLabel = document.createElement("button");
-        saveLabel.type = "button"; saveLabel.className = "primary"; saveLabel.textContent = "Guardar";
+        const saveEdit = document.createElement("button");
+        saveEdit.type = "button"; saveEdit.className = "primary"; saveEdit.textContent = "Guardar";
         const cancelEdit = document.createElement("button");
         cancelEdit.type = "button"; cancelEdit.className = "ghost"; cancelEdit.textContent = "Cancelar";
-        saveLabel.addEventListener("click", () => {
+        const applyEdit = () => {
+          const newName = taskNameInput.value.trim();
+          if (!newName) {
+            toast.textContent = "El nombre de la tarea no puede estar vacío.";
+            taskNameInput.focus();
+            return;
+          }
+          task.name = newName;
           task.label = select.value;
+          task.estimatedMinutes = parseEstimatedMinutes(timeInput.value);
           save(); render();
-          toast.textContent = "Etiqueta actualizada.";
+          if (lastPickedId === task.id && !task.done) {
+            focusTask.textContent = task.name;
+            if (lastDrawnId === task.id && !picked.classList.contains("empty")) picked.textContent = task.name;
+          }
+          toast.textContent = "Tarea actualizada.";
+        };
+        saveEdit.addEventListener("click", applyEdit);
+        taskNameInput.addEventListener("keydown", event => {
+          if (event.key === "Enter") { event.preventDefault(); applyEdit(); }
+          else if (event.key === "Escape") editor.remove();
         });
         cancelEdit.addEventListener("click", () => editor.remove());
-        editor.append(select, saveLabel, cancelEdit);
+        editor.append(taskNameInput, select, timeInput, saveEdit, cancelEdit);
         name.append(editor);
-        select.focus();
+        taskNameInput.focus();
+        taskNameInput.select();
       });
       const remove = document.createElement("button");
       remove.type = "button"; remove.className = "remove"; remove.textContent = "Eliminar";
@@ -711,7 +723,7 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
         if (lastDrawnId === task.id) { lastDrawnId = null; saveLastDrawn(); }
         save(); render();
       });
-      taskActions.append(editTime, editLabel, remove);
+      taskActions.append(editTask, remove);
       li.append(check, name, taskTime, taskActions); list.append(li);
     });
     empty.style.display = visible.length ? "none" : "block";
@@ -804,6 +816,10 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
     timerFinish.disabled = false;
     document.querySelector(".focusbox").scrollIntoView({behavior:"smooth", block:"center"});
     if (!timerInterval) timerStart.click();
+  });
+  lastDrawLabel.addEventListener("change", () => {
+    lastDrawLabelValue = lastDrawLabel.value;
+    renderLastDraw();
   });
   drawLabel.addEventListener("change", () => {
     drawLabelValue = drawLabel.value;
