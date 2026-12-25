@@ -16,7 +16,7 @@ h1{font-size:27px;line-height:1.15;margin:0 0 7px;letter-spacing:-.6px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:17px;margin:0 0 14px;box-shadow:0 5px 18px #18264a08}
 label{display:block;font-weight:650;font-size:13px;margin:0 0 7px}
 input,textarea,button{font:inherit}
-input[type=text]{width:100%;border:1px solid #d8deea;border-radius:12px;padding:13px 12px;background:#fff;color:var(--ink);outline:none}
+input[type=text],input[type=number]{width:100%;border:1px solid #d8deea;border-radius:12px;padding:13px 12px;background:#fff;color:var(--ink);outline:none}
 input:focus{border-color:var(--blue);box-shadow:0 0 0 3px #3157d51a}
 .labelrow{display:flex;gap:9px;margin-top:10px}
 .labelrow input{min-width:0;flex:1}
@@ -64,7 +64,7 @@ button:active{transform:scale(.98)}
 .timer-controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:14px}
 .timer-controls button{padding:10px 14px}
 .timer-controls select{border:1px solid #d8deea;border-radius:10px;padding:9px 10px;background:#fff;color:var(--ink);font:inherit}
-.stats{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:13px;margin:0 2px 12px}
+.stats{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 10px;color:var(--muted);font-size:13px;margin:0 2px 12px}
 .drawstats{background:#f7f8fc;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:12px;line-height:1.4;margin:0 0 14px;padding:9px 10px;overflow-wrap:anywhere}
 .sectionhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
 .sectionhead h2{font-size:17px;margin:0}
@@ -73,16 +73,21 @@ button:active{transform:scale(.98)}
 .filters button.active{background:#e7ecff;color:#2848b8}
 .filters select{border:1px solid #d8deea;border-radius:9px;padding:7px 9px;background:#fff;color:var(--ink);font:inherit;font-size:12px;max-width:150px}
 ul{list-style:none;margin:0;padding:0}
-.task{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.task-list-head{display:grid;grid-template-columns:20px minmax(0,1fr) 90px auto;gap:10px;align-items:center;padding:0 0 7px;color:var(--muted);font-size:10px;font-weight:750;text-transform:uppercase;letter-spacing:.5px}
+.task-list-head span:nth-child(n+3){text-align:right}
+.task{display:grid;grid-template-columns:20px minmax(0,1fr) 90px auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 .task:first-child{border-top:0}
-.task input{width:20px;height:20px;accent-color:var(--green);flex-shrink:0}
-.taskname{flex:1;min-width:0;overflow-wrap:anywhere}
+.task > input{width:20px;height:20px;accent-color:var(--green);flex-shrink:0}
+.taskname{flex:1;min-width:0;overflow-wrap:anywhere;align-self:center}
+.task-time{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right;font-variant-numeric:tabular-nums}
+.task-time small{font-size:9px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);font-weight:750}
+.task-time strong{font-size:12px;font-weight:750;color:var(--ink);white-space:nowrap}
 .taskmeta{display:block;color:var(--muted);font-size:12px;margin-top:2px}
 .tag{display:inline-block;border-radius:999px;padding:2px 7px;font-size:11px;font-weight:700;margin-left:6px;vertical-align:1px;text-decoration:none}
 .task-edit{display:flex;gap:6px;align-items:center;margin-top:8px}
-.task-edit select{min-width:0;flex:1;border:1px solid #d8deea;border-radius:8px;padding:6px 8px;background:#fff;color:var(--ink);font:inherit;font-size:12px}
+.task-edit select,.task-edit input{width:auto;min-width:0;flex:1;border:1px solid #d8deea;border-radius:8px;padding:6px 8px;background:#fff;color:var(--ink);font:inherit;font-size:12px}
 .task-edit button{padding:6px 8px;font-size:11px}
-.task-actions{display:flex;gap:5px;flex-shrink:0}
+.task-actions{display:flex;gap:5px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
 .task-actions button{padding:7px 9px;font-size:12px}
 .task.done .taskname{text-decoration:line-through;color:#929baa}
 .task.done .tag{opacity:.7}
@@ -102,12 +107,12 @@ header{grid-column:1/-1;display:flex;align-items:flex-end;justify-content:space-
 h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
 .sub{font-size:13px}
 .panel{border-color:rgba(218,225,237,.9);border-radius:15px;padding:16px;margin:0;box-shadow:var(--shadow)}
-.lastdraw{grid-column:span 5;min-height:139px;align-items:flex-start;padding:17px}
+.lastdraw{grid-column:1/-1;min-height:139px;align-items:center;padding:17px}
 .lastdraw-eyebrow,.drawbox .eyebrow{font-size:10px;letter-spacing:1.1px}
 .lastdraw-name{font-size:15px;line-height:1.3;margin-top:6px}
 .lastdraw-meta{font-size:11px}
 .lastdraw button{font-size:12px;padding:9px 11px}
-.drawbox{grid-column:span 7;min-height:139px;padding:18px;background:linear-gradient(135deg,#172554,#304da5 70%,#4865c4);box-shadow:0 12px 28px rgba(32,55,130,.2)}
+.drawbox{grid-column:1/-1;min-height:139px;padding:18px;background:linear-gradient(135deg,#172554,#304da5 70%,#4865c4);box-shadow:0 12px 28px rgba(32,55,130,.2)}
 .drawbox h2{font-size:19px;margin:7px 0 10px}
 .drawfilter{margin-bottom:0}
 #picked{min-height:40px;font-size:18px;padding:5px 4px}
@@ -132,6 +137,9 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
   header{padding:3px 2px 14px}
   .panel{margin-bottom:11px}
   .footer{margin-top:2px}
+  .task-list-head{display:none}
+  .task{grid-template-columns:20px minmax(0,1fr) auto;row-gap:7px}
+  .task-actions{grid-column:1/-1}
 }
 </style>
 </head>
@@ -141,6 +149,25 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
     <h1>🎯 Sorteador de tareas</h1>
     <p class="sub">Anotá lo que tenés pendiente y dejá que el azar elija por dónde empezar.</p>
   </header>
+
+  <section class="panel focusbox" aria-label="Modo enfoque">
+    <h2>⏱️ Modo enfoque</h2>
+    <p class="focus-sub">Concentrate en la tarea sorteada: <span id="focusTask">todavía no elegiste ninguna</span></p>
+    <div id="timerDisplay" class="timer" aria-live="polite">25:00</div>
+    <div id="timerStatus" class="timer-status" aria-live="polite">Elegí una tarea para comenzar.</div>
+    <div class="timer-controls">
+      <select id="timerDuration" aria-label="Duración del cronómetro">
+        <option value="5">5 minutos</option>
+        <option value="10">10 minutos</option>
+        <option value="15">15 minutos</option>
+        <option value="25" selected>25 minutos</option>
+        <option value="45">45 minutos</option>
+      </select>
+      <button id="timerStart" class="primary" type="button">Iniciar</button>
+      <button id="timerReset" class="ghost" type="button">Reiniciar</button>
+      <button id="timerFinish" class="secondary" type="button">Finalizar sesión</button>
+    </div>
+  </section>
 
   <section id="lastDraw" class="panel lastdraw empty-last" aria-label="Última tarea sorteada">
     <div class="lastdraw-copy">
@@ -166,25 +193,6 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
     <div id="toast" aria-live="polite"></div>
   </section>
 
-  <section class="panel focusbox" aria-label="Modo enfoque">
-    <h2>⏱️ Modo enfoque</h2>
-    <p class="focus-sub">Concentrate en la tarea sorteada: <span id="focusTask">todavía no elegiste ninguna</span></p>
-    <div id="timerDisplay" class="timer" aria-live="polite">25:00</div>
-    <div id="timerStatus" class="timer-status" aria-live="polite">Elegí una tarea para comenzar.</div>
-    <div class="timer-controls">
-      <select id="timerDuration" aria-label="Duración del cronómetro">
-        <option value="5">5 minutos</option>
-        <option value="10">10 minutos</option>
-        <option value="15">15 minutos</option>
-        <option value="25" selected>25 minutos</option>
-        <option value="45">45 minutos</option>
-      </select>
-      <button id="timerStart" class="primary" type="button">Iniciar</button>
-      <button id="timerReset" class="ghost" type="button">Reiniciar</button>
-      <button id="timerFinish" class="secondary" type="button">Finalizar sesión</button>
-    </div>
-  </section>
-
   <section class="panel task-entry" aria-label="Agregar tarea">
     <form id="taskForm">
       <label for="taskInput">Nueva tarea</label>
@@ -196,8 +204,9 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
         <select id="taskLabel" aria-label="Etiqueta de la tarea">
           <option value="">Sin etiqueta</option>
         </select>
+        <input id="taskEstimate" type="number" min="0" step="5" inputmode="numeric" placeholder="Minutos estimados" aria-label="Tiempo estimado por día en minutos">
       </div>
-      <span class="labelhint">Elegí una etiqueta creada previamente para agrupar la tarea.</span>
+      <span class="labelhint">Elegí una etiqueta y, si querés, estimá en minutos cuánto tiempo le vas a dedicar por día.</span>
     </form>
   </section>
 
@@ -212,7 +221,7 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
   </section>
 
   <section class="panel task-board">
-    <div class="stats"><span id="pendingCount">0 pendientes</span><span id="doneCount">0 completadas</span></div>
+    <div class="stats"><span id="pendingCount">0 pendientes</span><span id="doneCount">0 completadas</span><span id="estimatedTotal">Tiempo estimado total: 0 min</span></div>
     <div id="drawStats" class="drawstats" aria-live="polite">Todavía no hubo sorteos.</div>
     <div class="sectionhead">
       <h2>Mis tareas</h2>
@@ -225,6 +234,7 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
         </select>
       </div>
     </div>
+    <div class="task-list-head" aria-hidden="true"><span></span><span>Tarea</span><span>Tiempo dedicado</span><span>Acciones</span></div>
     <ul id="taskList"></ul>
     <div id="emptyList" class="emptylist">Todavía no agregaste tareas.</div>
     <div class="actions">
@@ -250,6 +260,7 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
   const form = document.getElementById("taskForm");
   const input = document.getElementById("taskInput");
   const taskLabel = document.getElementById("taskLabel");
+  const taskEstimate = document.getElementById("taskEstimate");
   const labelInput = document.getElementById("labelInput");
   const addLabelBtn = document.getElementById("addLabelBtn");
   const labelList = document.getElementById("labelList");
@@ -284,8 +295,15 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
   let lastDrawnId = null;
   let lastDisplayedId = null;
   let drawHistory = [];
-  let timerRemaining = 25 * 60;
+  let timerDurationMs = Number(timerDuration.value) * 60 * 1000;
+  let timerRemainingMs = timerDurationMs;
+  let timerRunning = false;
+  let timerSegmentStartMs = 0;
+  let timerCreditedSeconds = 0;
+  let timerTaskId = null;
   let timerInterval = null;
+  const taskMetaElements = new Map();
+  const taskTimeElements = new Map();
 
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
@@ -293,6 +311,7 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
       .map(t => ({...t,
         drawCount: Number.isFinite(t.drawCount) && t.drawCount >= 0 ? Math.floor(t.drawCount) : 0,
         focusSeconds: Number.isFinite(t.focusSeconds) && t.focusSeconds >= 0 ? Math.floor(t.focusSeconds) : 0,
+        estimatedMinutes: Number.isFinite(t.estimatedMinutes) && t.estimatedMinutes > 0 ? Math.round(t.estimatedMinutes) : 0,
         label: typeof t.label === "string" ? t.label.trim() : ""
       }));
   } catch (e) { tasks = []; }
@@ -398,14 +417,83 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
     if (hours) return hours + " h " + remainingMinutes + " min";
     return minutes + " min";
   }
-  function updateTimerDisplay() {
-    const minutes = Math.floor(timerRemaining / 60).toString().padStart(2, "0");
-    const seconds = (timerRemaining % 60).toString().padStart(2, "0");
+  function parseEstimatedMinutes(value) {
+    const minutes = Number(value);
+    if (!Number.isFinite(minutes) || minutes <= 0) return 0;
+    return Math.min(Math.round(minutes), 525600);
+  }
+  function formatMinutes(minutes) {
+    const hours = Math.floor(minutes / 60);
+    const remainingMinutes = minutes % 60;
+    if (hours) return hours + " h " + remainingMinutes + " min";
+    return remainingMinutes + " min";
+  }
+  function formatTaskMeta(task) {
+    let text = task.drawCount + (task.drawCount === 1 ? " sorteo" : " sorteos");
+    if (task.estimatedMinutes) text += " · Estimado: " + formatMinutes(task.estimatedMinutes);
+    return text;
+  }
+  function updateTaskMeta(task) {
+    const element = taskMetaElements.get(task.id);
+    if (element) element.textContent = formatTaskMeta(task);
+    const timeElement = taskTimeElements.get(task.id);
+    if (timeElement) timeElement.textContent = formatFocusTime(task.focusSeconds);
+  }
+  function getTimerRemainingMs() {
+    if (!timerRunning) return timerRemainingMs;
+    const elapsed = Math.min(Date.now() - timerSegmentStartMs, timerRemainingMs);
+    return Math.max(0, timerRemainingMs - elapsed);
+  }
+  function updateTimerDisplay(remainingMs = getTimerRemainingMs()) {
+    const totalSeconds = Math.max(0, Math.ceil(remainingMs / 1000));
+    const minutes = Math.floor(totalSeconds / 60).toString().padStart(2, "0");
+    const seconds = (totalSeconds % 60).toString().padStart(2, "0");
     timerDisplay.textContent = minutes + ":" + seconds;
   }
-  function resetTimer(message) {
+  function creditFocusTime() {
+    if (!timerRunning) return;
+    const elapsed = Math.min(Date.now() - timerSegmentStartMs, timerRemainingMs);
+    const elapsedSeconds = Math.floor(elapsed / 1000);
+    if (elapsedSeconds <= timerCreditedSeconds) return;
+    const delta = elapsedSeconds - timerCreditedSeconds;
+    timerCreditedSeconds = elapsedSeconds;
+    const task = tasks.find(item => item.id === timerTaskId);
+    if (!task) return;
+    task.focusSeconds += delta;
+    save();
+    updateTaskMeta(task);
+  }
+  function timerTick() {
+    if (!timerRunning) return;
+    creditFocusTime();
+    const remainingMs = getTimerRemainingMs();
+    updateTimerDisplay(remainingMs);
+    if (remainingMs <= 0) {
+      timerRunning = false;
+      timerRemainingMs = 0;
+      clearInterval(timerInterval); timerInterval = null;
+      timerStart.textContent = "Iniciar";
+      timerStatus.textContent = "¡Sesión terminada! Revisá tu tarea.";
+    }
+  }
+  function pauseTimer() {
+    if (!timerRunning) return;
+    creditFocusTime();
+    const elapsed = Math.min(Date.now() - timerSegmentStartMs, timerRemainingMs);
+    timerRemainingMs = Math.max(0, timerRemainingMs - elapsed);
+    timerRunning = false;
     clearInterval(timerInterval); timerInterval = null;
-    timerRemaining = Number(timerDuration.value) * 60;
+    updateTimerDisplay(timerRemainingMs);
+  }
+  function resetTimer(message) {
+    if (timerRunning) creditFocusTime();
+    clearInterval(timerInterval); timerInterval = null;
+    timerRunning = false;
+    timerDurationMs = Number(timerDuration.value) * 60 * 1000;
+    timerRemainingMs = timerDurationMs;
+    timerSegmentStartMs = 0;
+    timerCreditedSeconds = 0;
+    timerTaskId = null;
     updateTimerDisplay();
     timerStart.textContent = "Iniciar";
     timerStatus.textContent = message || (lastPickedId ? "Listo para comenzar." : "Elegí una tarea para comenzar.");
@@ -474,6 +562,8 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
     return value.replace(/[&<>'"]/g, character => ({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[character]));
   }
   function render() {
+    taskMetaElements.clear();
+    taskTimeElements.clear();
     refreshLabelOptions();
     renderLabels();
     renderLastDraw();
@@ -491,7 +581,7 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
       check.addEventListener("change", () => {
         task.done = check.checked; save(); render();
         if (task.done && lastPickedId === task.id) {
-          clearInterval(timerInterval); timerInterval = null;
+          pauseTimer();
           picked.textContent = "¡Bien hecho! Tarea completada 🙌";
           picked.classList.remove("empty");
           focusTask.textContent = "tarea completada";
@@ -515,11 +605,74 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
       }
       const taskInfo = document.createElement("span");
       taskInfo.className = "taskmeta";
-      taskInfo.textContent = task.drawCount + (task.drawCount === 1 ? " sorteo" : " sorteos") +
-        " · " + formatFocusTime(task.focusSeconds) + " enfocados";
+      taskInfo.textContent = formatTaskMeta(task);
+      taskMetaElements.set(task.id, taskInfo);
       name.append(taskInfo);
+      const taskTime = document.createElement("span");
+      taskTime.className = "task-time";
+      const taskTimeLabel = document.createElement("small");
+      taskTimeLabel.textContent = "Dedicado";
+      const taskTimeValue = document.createElement("strong");
+      taskTimeValue.textContent = formatFocusTime(task.focusSeconds);
+      taskTime.append(taskTimeLabel, taskTimeValue);
+      taskTimeElements.set(task.id, taskTimeValue);
       const taskActions = document.createElement("div");
       taskActions.className = "task-actions";
+      if (!task.done) {
+        const timerBtn = document.createElement("button");
+        timerBtn.type = "button"; timerBtn.className = "secondary"; timerBtn.textContent = "Cronometrar";
+        timerBtn.title = "Cronometrar esta tarea";
+        timerBtn.setAttribute("aria-label", "Cronometrar " + task.name);
+        timerBtn.addEventListener("click", () => {
+          if (lastPickedId === task.id) {
+            if (!timerRunning) {
+              if (timerRemainingMs <= 0) resetTimer();
+              timerStart.click();
+            }
+          } else {
+            lastPickedId = task.id;
+            setFocusTask(task);
+            timerStart.disabled = false;
+            timerFinish.disabled = false;
+            timerStart.click();
+          }
+          document.querySelector(".focusbox").scrollIntoView({behavior:"smooth", block:"center"});
+        });
+        taskActions.append(timerBtn);
+      }
+      const editTime = document.createElement("button");
+      editTime.type = "button"; editTime.className = "secondary"; editTime.textContent = "Tiempo";
+      editTime.setAttribute("aria-label", "Editar tiempo estimado de " + task.name);
+      editTime.addEventListener("click", () => {
+        if (name.querySelector(".task-edit")) return;
+        const editor = document.createElement("div");
+        editor.className = "task-edit";
+        const timeInput = document.createElement("input");
+        timeInput.type = "number"; timeInput.min = "0"; timeInput.step = "5"; timeInput.inputMode = "numeric";
+        timeInput.placeholder = "Minutos estimados";
+        timeInput.setAttribute("aria-label", "Tiempo estimado en minutos para " + task.name);
+        timeInput.value = task.estimatedMinutes || "";
+        const saveTime = document.createElement("button");
+        saveTime.type = "button"; saveTime.className = "primary"; saveTime.textContent = "Guardar";
+        const cancelTime = document.createElement("button");
+        cancelTime.type = "button"; cancelTime.className = "ghost"; cancelTime.textContent = "Cancelar";
+        const applyTime = () => {
+          task.estimatedMinutes = parseEstimatedMinutes(timeInput.value);
+          save(); render();
+          toast.textContent = task.estimatedMinutes ?
+            "Tiempo estimado actualizado." : "Tiempo estimado eliminado.";
+        };
+        saveTime.addEventListener("click", applyTime);
+        timeInput.addEventListener("keydown", event => {
+          if (event.key === "Enter") { event.preventDefault(); applyTime(); }
+          else if (event.key === "Escape") editor.remove();
+        });
+        cancelTime.addEventListener("click", () => editor.remove());
+        editor.append(timeInput, saveTime, cancelTime);
+        name.append(editor);
+        timeInput.focus();
+        timeInput.select();
+      });
       const editLabel = document.createElement("button");
       editLabel.type = "button"; editLabel.className = "secondary"; editLabel.textContent = "Etiqueta";
       editLabel.setAttribute("aria-label", "Editar etiqueta de " + task.name);
@@ -558,8 +711,8 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
         if (lastDrawnId === task.id) { lastDrawnId = null; saveLastDrawn(); }
         save(); render();
       });
-      taskActions.append(editLabel, remove);
-      li.append(check, name, taskActions); list.append(li);
+      taskActions.append(editTime, editLabel, remove);
+      li.append(check, name, taskTime, taskActions); list.append(li);
     });
     empty.style.display = visible.length ? "none" : "block";
     empty.textContent = tasks.length === 0 ? "Todavía no agregaste tareas." :
@@ -572,6 +725,8 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
     document.getElementById("pendingCount").textContent = pending + (pending === 1 ? " pendiente" : " pendientes");
     const completed = tasks.length - pending;
     document.getElementById("doneCount").textContent = completed + (completed === 1 ? " completada" : " completadas");
+    const totalEstimatedMinutes = tasks.reduce((total, task) => total + (task.estimatedMinutes || 0), 0);
+    document.getElementById("estimatedTotal").textContent = "Tiempo estimado total: " + formatMinutes(totalEstimatedMinutes);
     const totalDraws = tasks.reduce((total, task) => total + task.drawCount, 0);
     const ranking = [...tasks].sort((a, b) => b.drawCount - a.drawCount).slice(0, 3);
     document.getElementById("drawStats").textContent = totalDraws === 0 ? "Todavía no hubo sorteos." :
@@ -586,8 +741,9 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
     const name = input.value.trim();
     if (!name) return;
     const label = taskLabel.value;
-    tasks.unshift({id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()), name, label, done:false, drawCount:0, focusSeconds:0});
-    input.value = ""; taskLabel.value = ""; save(); render(); input.focus();
+    const estimatedMinutes = parseEstimatedMinutes(taskEstimate.value);
+    tasks.unshift({id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()), name, label, done:false, drawCount:0, focusSeconds:0, estimatedMinutes});
+    input.value = ""; taskLabel.value = ""; taskEstimate.value = ""; save(); render(); input.focus();
     toast.textContent = "Tarea agregada.";
   });
   addLabelBtn.addEventListener("click", () => {
@@ -655,33 +811,38 @@ h1{font-size:30px;letter-spacing:-1px;margin-bottom:5px}
     toast.textContent = drawLabelValue === "all" ? "Sorteo configurado para todas las etiquetas." : "Sorteo configurado para “" + drawLabelValue + "”.";
   });
   timerStart.addEventListener("click", () => {
-    if (!lastPickedId || timerRemaining <= 0) {
-      timerStatus.textContent = "Primero sorteá una tarea pendiente.";
+    if (!lastPickedId || timerRemainingMs <= 0) {
+      timerStatus.textContent = timerRemainingMs <= 0 ? "La sesión ya terminó. Reiniciá o elegí otra duración." : "Primero sorteá una tarea pendiente.";
       return;
     }
-    if (timerInterval) {
-      clearInterval(timerInterval); timerInterval = null;
+    const current = tasks.find(item => item.id === lastPickedId && !item.done);
+    if (!current) {
+      timerStatus.textContent = "Esta tarea ya está completada.";
+      return;
+    }
+    if (timerRunning) {
+      pauseTimer();
       timerStart.textContent = "Continuar";
       timerStatus.textContent = "Cronómetro pausado.";
       return;
     }
+    timerSegmentStartMs = Date.now();
+    timerCreditedSeconds = 0;
+    timerTaskId = lastPickedId;
+    timerRunning = true;
     timerStart.textContent = "Pausar";
     timerStatus.textContent = "Enfocado en tu tarea…";
-    timerInterval = setInterval(() => {
-      timerRemaining -= 1;
-      const focusedTask = tasks.find(task => task.id === lastPickedId && !task.done);
-      if (focusedTask) {
-        focusedTask.focusSeconds += 1;
-        save();
-        render();
-      }
-      updateTimerDisplay();
-      if (timerRemaining <= 0) {
-        clearInterval(timerInterval); timerInterval = null;
-        timerStart.textContent = "Iniciar";
-        timerStatus.textContent = "¡Sesión terminada! Revisá tu tarea.";
-      }
-    }, 1000);
+    clearInterval(timerInterval);
+    timerInterval = setInterval(timerTick, 250);
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && timerRunning) timerTick();
+  });
+  window.addEventListener("focus", () => {
+    if (timerRunning) timerTick();
+  });
+  window.addEventListener("pageshow", () => {
+    if (timerRunning) timerTick();
   });
   timerDuration.addEventListener("change", () => resetTimer());
   timerReset.addEventListener("click", () => resetTimer());
